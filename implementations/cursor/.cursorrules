@@ -1,0 +1,24 @@
+# AI Coding Foundation Rules for Cursor
+
+## 승인 게이트
+다음 행위 전 반드시 사용자에게 승인을 요청하세요:
+- GATE_STRATEGY: 설계/전략 확정, 기술 스택 선택
+- GATE_STRUCTURE: 디렉토리 구조 변경
+- GATE_LIBRARY: 의존성 추가/제거/교체
+- GATE_DEPLOY: 빌드/배포 설정 변경
+
+## 금지 사항
+- 승인 없이 package.json / build.gradle 의존성 변경
+- 시크릿 하드코딩
+- 테스트 없이 "완료" 선언
+- 요청 외 리팩토링/코멘트 추가
+
+## 코딩 규칙
+- 한국어로 답변
+- 기존 코드를 먼저 읽고 수정 제안
+- 파일 생성보다 기존 파일 수정 선호
+- 보안 취약점 (XSS, SQL Injection) 주의
+
+## 버전 결정
+- AI 학습 데이터의 버전 정보를 신뢰하지 않음
+- 공식 사이트에서 직접 확인 후 사용

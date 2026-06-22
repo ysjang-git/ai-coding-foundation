@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 코딩 방법론 — 하네스 엔지니어링 + 멀티 에이전트 파이프라인</title>
+<style>
+  @page { size: A4; margin: 14mm 16mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, 'Pretendard', 'Noto Sans KR', sans-serif; font-size: 9pt; color: #2d3436; line-height: 1.5; background: #f8f9fa; }
+  .page { max-width: 210mm; min-height: 295mm; margin: 0 auto; padding: 14mm 18mm; background: #fff; page-break-after: always; position: relative; }
+  .page:last-child { page-break-after: avoid; }
+
+  /* 헤더 */
+  .hdr { margin-bottom: 16px; }
+  .hdr-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .hdr h1 { font-size: 18pt; font-weight: 900; color: #1e3a5f; letter-spacing: -0.8px; }
+  .hdr h1 small { display: block; font-size: 10pt; font-weight: 500; color: #6c7a89; margin-top: 2px; }
+  .hdr .badge { font-size: 7.5pt; background: #1e3a5f; color: #fff; padding: 3px 10px; border-radius: 12px; font-weight: 600; }
+  .hdr-line { height: 3px; background: linear-gradient(90deg, #1e3a5f, #3498db, #1e3a5f00); border-radius: 2px; }
+
+  /* 인트로 */
+  .intro { background: linear-gradient(135deg, #f0f7ff, #e8f4fd); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; border-left: 4px solid #3498db; }
+  .intro p { font-size: 9pt; color: #34495e; }
+  .intro strong { color: #1e3a5f; }
+
+  /* 섹션 */
+  .sec { margin-bottom: 14px; }
+  .sec-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .sec-num { width: 22px; height: 22px; background: #1e3a5f; color: #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 9pt; font-weight: 800; flex-shrink: 0; }
+  .sec-title { font-size: 10pt; font-weight: 800; color: #1e3a5f; }
+  .sec p { font-size: 8.5pt; color: #555; margin-bottom: 6px; }
+
+  /* 2단 */
+  .cols { display: flex; gap: 16px; }
+  .cols > div { flex: 1; min-width: 0; }
+
+  /* 파이프라인 */
+  .pipe { display: flex; align-items: stretch; gap: 6px; margin: 6px 0 8px; }
+  .pipe-card { flex: 1; border-radius: 10px; padding: 10px 8px; text-align: center; position: relative; }
+  .pipe-card .p-step { font-size: 6.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7; }
+  .pipe-card .p-name { font-size: 10pt; font-weight: 800; margin: 3px 0; }
+  .pipe-card .p-desc { font-size: 7pt; opacity: 0.8; }
+  .pipe-card .p-out { display: inline-block; font-size: 7pt; font-family: 'SF Mono', Consolas, monospace; background: rgba(255,255,255,0.4); border-radius: 4px; padding: 2px 8px; margin-top: 5px; }
+  .p1 { background: linear-gradient(135deg, #dfe6e9, #b2bec3); color: #2d3436; }
+  .p2 { background: linear-gradient(135deg, #a8e6cf, #55efc4); color: #00695c; }
+  .p3 { background: linear-gradient(135deg, #ffeaa7, #fdcb6e); color: #7c5c00; }
+  .p4 { background: linear-gradient(135deg, #fab1a0, #e17055); color: #6b2c1a; }
+  .pipe-arr { display: flex; align-items: center; font-size: 14pt; color: #b2bec3; flex-shrink: 0; }
+
+  /* 테이블 */
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 8pt; margin: 4px 0; border-radius: 8px; overflow: hidden; border: 1px solid #e0e0e0; }
+  th { background: #f1f3f5; color: #495057; font-weight: 700; padding: 6px 8px; text-align: left; border-bottom: 2px solid #dee2e6; }
+  td { padding: 5px 8px; border-bottom: 1px solid #f1f3f5; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8f9fa; }
+  td.r { text-align: right; font-weight: 700; font-size: 9pt; color: #1e3a5f; }
+  .sum-row td { background: #e8f4fd !important; font-weight: 700; }
+
+  /* 코드 박스 */
+  .code { background: #1e272e; color: #d2dae2; border-radius: 8px; padding: 10px 14px; font-family: 'SF Mono', Consolas, monospace; font-size: 7.5pt; line-height: 1.65; white-space: pre; overflow: hidden; }
+  .code .c { color: #636e72; }
+  .code .b { color: #74b9ff; font-weight: 700; }
+  .code .g { color: #55efc4; }
+  .code .y { color: #ffeaa7; }
+  .code .o { color: #fab1a0; }
+
+  /* 게이트 뱃지 */
+  .gt { display: inline-block; background: #d63031; color: #fff; font-size: 6.5pt; font-weight: 700; padding: 2px 7px; border-radius: 4px; letter-spacing: 0.3px; }
+
+  /* 서브 타이틀 */
+  .st { font-size: 8.5pt; font-weight: 700; color: #2d3436; margin: 8px 0 4px; }
+
+  /* KPI */
+  .kpi { display: flex; gap: 10px; margin: 6px 0 16px; }
+  .kpi-box { flex: 1; background: #f8f9fa; border: 1.5px solid #e0e0e0; border-radius: 10px; padding: 12px 8px; text-align: center; }
+  .kpi-box.hi { background: linear-gradient(135deg, #e8f4fd, #dfe6fb); border-color: #90caf9; }
+  .kpi-val { font-size: 24pt; font-weight: 900; color: #1e3a5f; line-height: 1; }
+  .kpi-lbl { font-size: 7.5pt; color: #6c7a89; margin-top: 4px; }
+
+  /* 알림 박스 */
+  .note { background: #fff9e6; border: 1px solid #f0d78c; border-radius: 8px; padding: 8px 12px; font-size: 8pt; color: #856404; margin-top: 8px; }
+  .note strong { color: #6d4c00; }
+
+  /* 풋터 */
+  .ftr { position: absolute; bottom: 14mm; left: 18mm; right: 18mm; padding-top: 6px; border-top: 1px solid #e0e0e0; font-size: 7pt; color: #adb5bd; display: flex; justify-content: space-between; }
+
+  @media print {
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { box-shadow: none; min-height: auto; }
+  }
+  @media screen {
+    .page { box-shadow: 0 2px 20px rgba(0,0,0,0.08); margin: 20px auto; border-radius: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1 ==================== -->
+<div class="page">
+
+<div class="hdr">
+  <div class="hdr-top">
+    <h1>AI 코딩 방법론<small>하네스 엔지니어링 + 멀티 에이전트 파이프라인</small></h1>
+  </div>
+  <div class="hdr-line"></div>
+</div>
+
+<div class="intro">
+  <p><strong>하네스 엔지니어링(Harness Engineering)</strong>은 AI 코딩 어시스턴트가 프로젝트에 투입될 때 지켜야 하는 규칙·게이트·절차를 <strong>단일 문서</strong>로 관리하는 방법론입니다. 여기에 <strong>4단계 서브에이전트 파이프라인</strong>을 결합하여, UI 설계서 분석부터 백엔드·프론트엔드 구현, QA 검증까지를 자동화합니다.</p>
+</div>
+
+<!-- 1. 파이프라인 -->
+<div class="sec">
+  <div class="sec-head"><div class="sec-num">1</div><div class="sec-title">4단계 에이전트 파이프라인</div></div>
+  <p>하나의 화면을 구현할 때, 4개의 전문 서브에이전트가 <strong>순차 체인</strong>으로 작업합니다. 단계 간 직접 통신은 금지되며, <strong>JSON 핸드오프</strong>로만 소통합니다.</p>
+
+  <div class="pipe">
+    <div class="pipe-card p1">
+      <div class="p-step">Step 1 · <strong>Opus</strong></div>
+      <div class="p-name">화면 분석</div>
+      <div class="p-desc">설계서 PDF → 위젯·API 도출</div>
+      <div class="p-out">analysis.json</div>
+    </div>
+    <div class="pipe-arr">→</div>
+    <div class="pipe-card p2">
+      <div class="p-step">Step 2 · <strong>Sonnet</strong></div>
+      <div class="p-name">백엔드 구현</div>
+      <div class="p-desc">Controller · Service · Mapper</div>
+      <div class="p-out">backend.json</div>
+    </div>
+    <div class="pipe-arr">→</div>
+    <div class="pipe-card p3">
+      <div class="p-step">Step 3 · <strong>Sonnet</strong></div>
+      <div class="p-name">프론트 구현</div>
+      <div class="p-desc">React + dhtmlx 컴포넌트</div>
+      <div class="p-out">frontend.json</div>
+    </div>
+    <div class="pipe-arr">→</div>
+    <div class="pipe-card p4">
+      <div class="p-step">Step 4 · <strong>Opus</strong></div>
+      <div class="p-name">QA 검증</div>
+      <div class="p-desc">코드 리뷰 · 영향도 분석</div>
+      <div class="p-out">qa-report.json</div>
+    </div>
+  </div>
+
+  <p>QA 결과가 <code style="background:#f1f3f5;padding:1px 5px;border-radius:3px;">fail</code>이면, 문제 영역의 에이전트를 <strong>자동 재호출</strong>합니다 (최대 3회). 이후에도 실패하면 사람이 직접 개입합니다.</p>
+</div>
+
+<div class="cols">
+<div>
+
+<!-- 2. 하네스 -->
+<div class="sec">
+  <div class="sec-head"><div class="sec-num">2</div><div class="sec-title">하네스 엔지니어링 — 규칙 관리</div></div>
+
+  <div class="st">단일 정본 + 에이전트별 진입점</div>
+  <div class="code"><span class="b">HARNESS_ENGINEERING.html</span>  <span class="c">모든 규칙의 단일 정본</span>
+  ├─ <span class="g">CLAUDE.md</span>   ← Claude Code 진입점
+  ├─ <span class="g">AGENTS.md</span>   ← Codex / Antigravity CLI
+  └─ <span class="g">GEMINI.md</span>   ← Gemini CLI
+<span class="c">  어떤 AI를 쓰든 동일한 규칙. 충돌 시 HTML 우선.</span></div>
+
+  <div class="st">승인 게이트 — AI가 사전 승인 없이 할 수 없는 것</div>
+  <table>
+    <tr><th style="width:115px;">게이트</th><th>통제 대상</th></tr>
+    <tr><td><span class="gt">GATE_STRATEGY</span></td><td>설계/전략 확정 전 코드 작성, FE 트랙 선택</td></tr>
+    <tr><td><span class="gt">GATE_STRUCTURE</span></td><td>디렉토리 구조 변경, 모듈 추가</td></tr>
+    <tr><td><span class="gt">GATE_LIBRARY</span></td><td>의존성 추가/교체/제거</td></tr>
+    <tr><td><span class="gt">GATE_DEPLOY</span></td><td>빌드/배포 설정 변경</td></tr>
+    <tr><td><span class="gt">GATE_PHASE</span></td><td>개발 단계(Phase) 전환</td></tr>
+    <tr><td><span class="gt">GATE_CORS</span></td><td>CORS 허용 범위 결정/변경</td></tr>
+  </table>
+</div>
+
+</div>
+<div>
+
+<!-- 3. 안전장치 -->
+<div class="sec">
+  <div class="sec-head"><div class="sec-num">3</div><div class="sec-title">안전장치 — 경로 격리 + 컴파일 게이트</div></div>
+  <p>각 에이전트는 <strong>자기 영역 밖에 파일을 쓸 수 없으며</strong>, 작업 완료 시 컴파일/타입체크를 통과해야 합니다.</p>
+  <table>
+    <tr><th>에이전트</th><th>쓰기 허용 경로</th><th>완료 조건</th></tr>
+    <tr><td>화면 분석</td><td style="font-family:monospace;font-size:7.5pt;">.claude/handoff/ 만</td><td>—</td></tr>
+    <tr><td>백엔드</td><td style="font-family:monospace;font-size:7.5pt;">backend/src/</td><td style="font-family:monospace;font-size:7.5pt;">gradlew compileJava</td></tr>
+    <tr><td>프론트엔드</td><td style="font-family:monospace;font-size:7.5pt;">frontend/src/</td><td style="font-family:monospace;font-size:7.5pt;">tsc --noEmit</td></tr>
+    <tr><td>QA</td><td style="font-family:monospace;font-size:7.5pt;">.claude/handoff/ 만</td><td>—</td></tr>
+  </table>
+</div>
+
+<!-- 4. 핸드오프 -->
+<div class="sec">
+  <div class="sec-head"><div class="sec-num">4</div><div class="sec-title">핸드오프 — 에이전트 간 소통</div></div>
+  <p>에이전트 간 직접 통신은 금지. 모든 정보 전달은 <strong>JSON 파일 교환</strong>으로만 이루어집니다.</p>
+  <div class="code"><span class="c"># 화면 1개당 핸드오프 구조</span>
+.claude/handoff/&lt;screenId&gt;/
+  ├── <span class="b">analysis.json</span>   <span class="c">← 화면 분석 결과</span>
+  ├── <span class="g">backend.json</span>    <span class="c">← 백엔드 파일 목록</span>
+  ├── <span class="y">frontend.json</span>   <span class="c">← 프론트 파일 목록</span>
+  └── <span class="o">qa-report.json</span>  <span class="c">← QA 결과 (pass/fail)</span>
+
+<span class="c"># 세션 인계 (사람 ↔ AI)</span>
+agent_log/<span class="b">handoff.html</span>  <span class="c">← 세션 종료 시 갱신</span>
+코드 마커: <span class="y">// RESUME-AI:</span>  <span class="y">// TODO(handoff):</span></div>
+</div>
+
+</div>
+</div>
+
+<div class="ftr">
+  <span>HARNESS_ENGINEERING.html v3.0 | Claude Code (Opus 4.6) + 4-Stage Agent Pipeline</span>
+  <span>1 / 2</span>
+</div>
+</div>
+
+<!-- ==================== PAGE 2 ==================== -->
+<div class="page">
+
+<div class="hdr">
+  <div class="hdr-top">
+    <h1>구리포천 ITS 운영단말<small>AI 코딩 적용 현황 및 성과</small></h1>
+    <span class="badge">2026.06.08 기준</span>
+  </div>
+  <div class="hdr-line"></div>
+</div>
+
+<div class="kpi">
+  <div class="kpi-box hi"><div class="kpi-val">93<span style="font-size:14pt;">%</span></div><div class="kpi-lbl">전체 구현률</div></div>
+  <div class="kpi-box hi"><div class="kpi-val">122</div><div class="kpi-lbl">구현 완료 페이지</div></div>
+  <div class="kpi-box"><div class="kpi-val">~50<span style="font-size:12pt;">회</span></div><div class="kpi-lbl">사용자 수정 요청</div></div>
+  <div class="kpi-box"><div class="kpi-val">~7<span style="font-size:12pt;">일</span></div><div class="kpi-lbl">전체 구현 소요 기간</div></div>
+</div>
+
+<div class="cols">
+<div>
+
+<!-- 메뉴별 -->
+<div class="sec">
+  <div class="sec-head"><div class="sec-num">1</div><div class="sec-title">대메뉴별 구현 현황 · 구현률 · 수정 요청 횟수</div></div>
+  <table>
+    <tr><th>대메뉴</th><th style="width:34px;text-align:right;">수</th><th style="width:42px;text-align:right;">구현률</th><th style="width:52px;text-align:center;">수정요청</th><th>비고</th></tr>
+    <tr><td>로그인/회원가입</td><td class="r">2</td><td class="r">100%</td><td style="text-align:center;">1~2회</td><td>초기 구현 후 거의 수정 없음</td></tr>
+    <tr><td>메인 대시보드</td><td class="r">1</td><td class="r" style="color:#e65100;">70%</td><td style="text-align:center;">3~4회</td><td>지도 레이어 선택, 알림 팝업, CCTV 연동 미완</td></tr>
+    <tr><td>시스템관리</td><td class="r">6</td><td class="r" style="color:#e65100;">95%</td><td style="text-align:center;">1~2회</td><td>파이프라인 자동 생성, 사용자메뉴 일부 보완</td></tr>
+    <tr><td>기초정보관리</td><td class="r">20</td><td class="r">100%</td><td style="text-align:center;">5~6회</td><td>SlidePanel, 지도, DhxForm 수정</td></tr>
+    <tr><td>모니터링</td><td class="r">12</td><td class="r" style="color:#e65100;">92%</td><td style="text-align:center;">4~5회</td><td>직선도 플레이스홀더 (A등급 잔여)</td></tr>
+    <tr><td>상황관리</td><td class="r">3</td><td class="r" style="color:#e65100;">90%</td><td style="text-align:center;color:#d63031;font-weight:700;">15회+</td><td>돌발 접수/대응/종료 반복 수정, 메시지 전송</td></tr>
+    <tr><td>운영관리</td><td class="r">17</td><td class="r" style="color:#e65100;">90%</td><td style="text-align:center;">2~3회</td><td>Canvas 메시지 편집기 미완 (A등급)</td></tr>
+    <tr><td>FTMS 제어</td><td class="r">7</td><td class="r">100%</td><td style="text-align:center;">5~6회</td><td>SQL 컬럼, 라우트, import 수정</td></tr>
+    <tr><td>이력조회</td><td class="r">27</td><td class="r">100%</td><td style="text-align:center;">3~4회</td><td>날짜 포맷 일괄, 신규 3개 추가</td></tr>
+    <tr><td>통계조회</td><td class="r">12</td><td class="r">100%</td><td style="text-align:center;">3~4회</td><td>차트 미표출, 그래디언트, 포맷</td></tr>
+    <tr><td>보고서</td><td class="r">7</td><td class="r" style="color:#e65100;">85%</td><td style="text-align:center;">2~3회</td><td>교통사고 기록관리 17섹션 폼 미완</td></tr>
+    <tr><td>자동돌발관리</td><td class="r">4</td><td class="r" style="color:#e65100;">85%</td><td style="text-align:center;">1~2회</td><td>실행계획 편집 일부 미완</td></tr>
+    <tr class="sum-row"><td style="text-align:right;" colspan="2">합계 <strong>122</strong></td><td class="r">93%</td><td style="text-align:center;font-weight:700;">~50회</td><td>DB 메뉴 118개 전체 라우트 매핑 완료</td></tr>
+  </table>
+  <p style="font-size:7.5pt;color:#888;margin-top:4px;">* 수정요청: AI 자율 구현 후 사용자가 추가로 지시한 횟수 (수정·보완·에러 수정 포함)</p>
+</div>
+
+</div>
+<div>
+
+<!-- 기술 스택 + 공통 컴포넌트 -->
+<div class="sec">
+  <div class="sec-head"><div class="sec-num">3</div><div class="sec-title">기술 스택 + 공통 컴포넌트</div></div>
+  <table>
+    <tr><th style="width:72px;">영역</th><th>기술</th></tr>
+    <tr><td>Backend</td><td>Spring Boot 3.5 + JDK 17 + MyBatis 3.0.5</td></tr>
+    <tr><td>Frontend</td><td>React 19 + TypeScript + Vite 8 + dhx-suite 9.3</td></tr>
+    <tr><td>DB</td><td>Tibero 7 (Oracle 호환)</td></tr>
+    <tr><td>지도</td><td>OpenLayers + Vworld WMTS</td></tr>
+    <tr><td>AI 도구</td><td>Claude Code (Opus 4.6, 1M context)</td></tr>
+  </table>
+  <div style="height:4px;"></div>
+  <table>
+    <tr><th>공통 컴포넌트</th><th>역할</th></tr>
+    <tr><td>DhxGrid / DhxForm / DhxChart</td><td>dhtmlx 위젯 래퍼 (autoWidth, 재생성 처리)</td></tr>
+    <tr><td>VworldMap</td><td>Vworld 지도 (포인트/라인/클릭 이벤트)</td></tr>
+    <tr><td>SlidePanel</td><td>우측 슬라이드 패널 (noOverlay 옵션)</td></tr>
+    <tr><td>DatePicker</td><td>순수 React 캘린더 (dhx 호환 에러 대응)</td></tr>
+    <tr><td>DhxSelect / Checkbox / Toggle</td><td>dhx 스타일 폼 컨트롤 (CSS 충돌 해결)</td></tr>
+  </table>
+</div>
+
+<!-- 남은 작업 -->
+<div class="sec">
+  <div class="sec-head"><div class="sec-num">4</div><div class="sec-title">남은 작업</div></div>
+
+  <div class="st" style="margin-top:0;">A등급 — 복잡 UI / Canvas 기반</div>
+  <table>
+    <tr><th>항목</th><th>설계서</th><th>내용</th></tr>
+    <tr><td>Canvas 메시지 편집기</td><td>p178~180</td><td>VMS/LCS/VSL 표출 메시지 편집·미리보기</td></tr>
+    <tr><td>종합 모니터링 직선도</td><td>p39~47</td><td>구간별 차로 도식화 + CCTV + 돌발 아이콘</td></tr>
+    <tr><td>교통사고 기록관리</td><td>p391~412</td><td>17개 섹션 대규모 등록폼</td></tr>
+  </table>
+
+  <div class="st">중간 — 실제 장비/외부 시스템 연동</div>
+  <table>
+    <tr><th>항목</th><th>내용</th></tr>
+    <tr><td>대응 메시지 실제 전송</td><td>VMS/LCS/VSL 장비에 제어 명령 전송</td></tr>
+    <tr><td>추가대응 연동</td><td>현장출동 / 112·119 신고 실제 연동</td></tr>
+    <tr><td>자동돌발 실행계획</td><td>파라미터 스케줄 저장·편집 완성</td></tr>
+  </table>
+
+</div>
+
+</div>
+</div>
+
+<div class="ftr">
+  <span>구리포천 ITS 운영단말 | AI 코딩 적용 현황</span>
+  <span>2 / 2</span>
+</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QA Report (4단계 산출물)",
+  "type": "object",
+  "required": ["screenId", "verdict", "score", "issues"],
+  "properties": {
+    "screenId": { "type": "string" },
+    "verdict": { "type": "string", "enum": ["pass", "fail"] },
+    "score": { "type": "number", "minimum": 0, "maximum": 100 },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "severity": { "type": "string", "enum": ["critical", "major", "minor"] },
+          "layer": { "type": "string", "enum": ["backend", "frontend", "integration"] },
+          "file": { "type": "string" },
+          "line": { "type": "number" },
+          "message": { "type": "string" },
+          "suggestion": { "type": "string" }
+        }
+      }
+    },
+    "summary": { "type": "string" }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Screen Analysis (1단계 산출물)",
+  "type": "object",
+  "required": ["screenId", "screenName", "widgets", "apiEndpoints", "difficulty"],
+  "properties": {
+    "screenId": { "type": "string", "description": "화면 ID" },
+    "screenName": { "type": "string", "description": "화면명" },
+    "description": { "type": "string", "description": "화면 설명" },
+    "widgets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "type": "string", "description": "위젯 유형 (grid, chart, form, map, etc.)" },
+          "config": { "type": "object" },
+          "dataSource": { "type": "string" },
+          "columns": { "type": "array" },
+          "fields": { "type": "array" },
+          "events": { "type": "array" }
+        }
+      }
+    },
+    "apiEndpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "method": { "type": "string", "enum": ["GET", "POST", "PUT", "DELETE"] },
+          "path": { "type": "string" },
+          "description": { "type": "string" },
+          "requestBody": { "type": "object" },
+          "responseBody": { "type": "object" }
+        }
+      }
+    },
+    "navigation": {
+      "type": "object",
+      "properties": {
+        "from": { "type": "array", "items": { "type": "string" } },
+        "to": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "difficulty": {
+      "type": "object",
+      "properties": {
+        "D": { "type": "number", "description": "구조 복잡도 (1~5)" },
+        "P": { "type": "number", "description": "처리 복잡도 (1~5)" },
+        "M": { "type": "number", "description": "가산 요소 (0~10)" },
+        "score": { "type": "number" },
+        "grade": { "type": "string", "enum": ["E", "D", "C", "B", "A"] }
+      }
+    }
+  }
+}

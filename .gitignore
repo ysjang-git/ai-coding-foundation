@@ -1,0 +1,30 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Dependencies
+node_modules/
+build/
+dist/
+.gradle/
+
+# Env
+.env
+.env.local
+
+# Evidence (local only)
+evidence/screenshots/*
+evidence/coverage/*
+evidence/security/*
+!evidence/**/.gitkeep
+
+# Agent log (session-specific)
+agent_log/**/*
+!agent_log/**/.gitkeep
+!agent_log/decisions/.gitkeep
+!agent_log/test-results/.gitkeep
